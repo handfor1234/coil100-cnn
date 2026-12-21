@@ -1,0 +1,78 @@
+/* Design tokens, shared by the site (index.css) and the slide-deck figure (deck/figure.css). */
+/* Ciel: a white page, frosted panels, one strong blue and a cyan, with a soft sky-coloured aura.
+   ("gold" is the name of the accent role: the five chosen articles, citations, our approach.)
+   Token names are kept from the first version: "paper" is the page, "card" a surface,
+   "ink" the main text, "rule" a hairline. */
+@theme {
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  /* Type scale: the only sizes used anywhere. */
+  --text-2xs: 11px;   --text-2xs--line-height: 1.35;
+  --text-xs: 12px;    --text-xs--line-height: 1.4;
+  --text-sm: 13px;    --text-sm--line-height: 1.45;
+  --text-base: 14px;  --text-base--line-height: 1.5;
+  --text-read: 15px;  --text-read--line-height: 1.65;
+  --text-md: 16px;    --text-md--line-height: 1.45;
+  --text-lg: 20px;    --text-lg--line-height: 1.25;
+  --text-xl: 28px;    --text-xl--line-height: 1.1;
+  --text-2xl: 40px;   --text-2xl--line-height: 1.05;
+  --text-3xl: 56px;   --text-3xl--line-height: 1;
+
+  --color-paper: #faf6f1;
+  --color-paper-2: #efe8de;
+  --color-card: #fffdfa;
+  --color-rule: #e8dfd2;
+  --color-ink: #1f1720;
+  --color-ink-2: #4a3f48;
+  --color-muted: #6e6168;
+  --color-gold: #9d174d;
+  --color-gold-ink: #831843;
+  --color-gold-soft: rgb(157 23 77 / 0.1);
+  --color-blue: #d97706;
+  --color-blue-soft: rgb(217 119 6 / 0.1);
+  --color-blue-ink: #b45309;
+  --color-green: #17955c;
+  --color-green-soft: rgb(23 149 92 / 0.1);
+  --color-green-ink: #0f7a4a;
+  --color-red: #d4433b;
+  --color-red-soft: rgb(212 67 59 / 0.08);
+  --color-red-ink: #b42f28;
+  --color-bar: #e6ddd0;
+  /* The aura's four colours (gradients, glows, the question ring). */
+  --color-aurora-1: #f5a6c7;
+  --color-aurora-2: #fcd58a;
+  --color-aurora-3: #f3c6a5;
+  --color-aurora-4: #f8dcea;
+  /* One colour per approach: greys, with the two that matter in colour. */
+  --color-approach-semantic: #b0a79c;
+  --color-approach-hierarchical: #c4bcb1;
+  --color-approach-bm25: #b9b0a5;
+  --color-approach-hybrid: #bdb5aa;
+  --color-approach-hybrid-ref: #a39a8f;
+  --color-approach-dense-rerank: #d97706;
+  --color-approach-advanced: #9d174d;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Values that are not colours of their own: alphas of ink, glass, controls. */
+:root {
+  color-scheme: light;
+  --ink-rgb: 31 23 32;
+  --on-ink: #ffffff;
+  --on-gold: #ffffff;
+  --glass-bg: rgb(255 253 250 / 0.72);
+  --glass-border: rgb(255 253 250 / 0.9);
+  --glass-shadow: 0 1px 2px rgb(31 23 32 / 0.05), 0 12px 32px -16px rgb(110 40 70 / 0.22);
+  --chip-bg: rgb(255 253 250 / 0.7);
+  --chip-hover: #fffdfa;
+  --seg-active: #fffdfa;
+  --btn-hover: #3a2c37;
+  --skeleton-a: #efe8de;
+  --skeleton-b: #f6f1ea;
+  --scroll-thumb: #d9cfc1;
+  --aurora-text: linear-gradient(100deg, #831843, #9d174d 35%, #b45309 75%, #831843);
+}

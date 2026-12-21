@@ -1,0 +1,273 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* One family: Geist for text and titles, Geist Mono for data. */
+@font-face {
+  font-family: 'Geist'; src: url('/fonts/geist-wght-normal.woff2') format('woff2');
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Geist'; src: url('/fonts/geist-wght-italic.woff2') format('woff2');
+  font-weight: 100 900; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono'; src: url('/fonts/geist-mono-400_600-normal.woff2') format('woff2');
+  font-weight: 400 600; font-style: normal; font-display: swap;
+}
+
+
+
+/* The auras may spill past the edges; never let them scroll the page sideways. */
+html { background: var(--color-paper); overflow-x: clip; }
+body { overflow-x: clip; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+/* The page aura: four very soft colour blobs, spread over the whole screen, that wander slowly
+   (25–40 s loops). Only transform moves, so it stays on the compositor. Rendered by <PageAura />. */
+.page-aura { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+.page-aura span { position: absolute; width: 72vmax; height: 72vmax; border-radius: 50%; will-change: transform;
+  animation: var(--wander) var(--loop) ease-in-out infinite alternate; }
+.page-aura span:nth-child(1) { left: -28vmax; top: -40vmax; --wander: wander-1; --loop: 31s;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-aurora-1) 30%, transparent), transparent); }
+.page-aura span:nth-child(2) { right: -30vmax; top: -36vmax; --wander: wander-2; --loop: 37s;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-aurora-2) 32%, transparent), transparent); }
+.page-aura span:nth-child(3) { left: 18vw; top: 30vh; width: 60vmax; height: 60vmax; --wander: wander-3; --loop: 43s;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-aurora-3) 13%, transparent), transparent); }
+.page-aura span:nth-child(4) { right: -24vmax; bottom: -40vmax; --wander: wander-4; --loop: 34s;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-aurora-4) 18%, transparent), transparent); }
+@keyframes wander-1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(38vw, 22vh) scale(1.15); } }
+@keyframes wander-2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-34vw, 28vh) scale(0.9); } }
+@keyframes wander-3 { from { transform: translate(-12vw, -8vh) scale(0.9); } to { transform: translate(26vw, 14vh) scale(1.1); } }
+@keyframes wander-4 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-40vw, -30vh) scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .page-aura span { animation: none; } }
+
+h1, h2, h3, .font-display { letter-spacing: -0.02em; }
+.tracking-display { letter-spacing: -0.04em; }
+.font-mono { letter-spacing: -0.01em; }
+.tabular { font-variant-numeric: tabular-nums; }
+/* A small uppercase label above a group, as on Feral. */
+.label { font-size: var(--text-2xs); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+
+/* Pressable things answer the press. */
+button, a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled) {
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+button:not(:disabled):active { transform: scale(0.97); }
+
+/* Entrances: short, ease-out, never from nothing. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 280ms var(--ease-out) both; }
+@keyframes draw { from { stroke-dashoffset: var(--len, 600); } to { stroke-dashoffset: 0; } }
+.draw { stroke-dasharray: var(--len, 600); animation: draw 700ms var(--ease-in-out) both; }
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+.skeleton {
+  background: linear-gradient(90deg, var(--skeleton-a) 0px, var(--skeleton-b) 120px, var(--skeleton-a) 240px);
+  background-size: 800px 100%; animation: shimmer 1.2s linear infinite; border-radius: 12px;
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { rotate: 360deg; } }
+.spin { animation: spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 200ms ease both; }
+  .draw { animation: none; stroke-dasharray: none; }
+  button:not(:disabled):active { transform: none; }
+}
+
+/* ---------- surfaces ---------- */
+/* A plain white card. */
+.surface {
+  background: var(--color-card);
+  border: 1px solid rgb(var(--ink-rgb) / 0.07);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+/* Frosted glass, for what floats over the aura: the header and the question box. */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+/* A recessed grey well (a track, a figure stage). */
+.well { background: var(--color-paper-2); }
+.surface-gold { border-color: color-mix(in srgb, var(--color-gold) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 12%, transparent); }
+.surface-blue { border-color: color-mix(in srgb, var(--color-blue) 35%, transparent); }
+
+/* The question box ring: a thin conic gradient that turns, with a soft glow of the same colours.
+   It shows while the box has focus and keeps turning while a search runs (data-busy). */
+@property --ring-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ask-wrap { position: relative; isolation: isolate; border-radius: 16px; }
+.ask-wrap::before, .ask-wrap::after {
+  content: ''; position: absolute; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--ring-angle), var(--color-aurora-1), var(--color-aurora-3), var(--color-aurora-4), var(--color-aurora-2), var(--color-aurora-1));
+  opacity: 0; transition: opacity 300ms ease;
+  animation: ring-turn 4s linear infinite; animation-play-state: paused;
+}
+/* The glow: blurred, behind the box. */
+.ask-wrap::before { inset: 2px; z-index: -1; filter: blur(16px); }
+/* The ring: 1.5px, drawn over the box edge, cut out with a mask. */
+.ask-wrap::after { inset: 0; z-index: 2; padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; }
+.ask-wrap:focus-within::before { opacity: 0.14; animation-play-state: running; }
+.ask-wrap:focus-within::after { opacity: 0.55; animation-play-state: running; }
+.ask-wrap[data-busy='true']::before { opacity: 0.28; animation-play-state: running; animation-duration: 2.4s; }
+.ask-wrap[data-busy='true']::after { opacity: 0.85; animation-play-state: running; animation-duration: 2.4s; }
+@keyframes ring-turn { to { --ring-angle: 360deg; } }
+
+/* Gradient text for the one figure in the headline, drifting slowly like Gemini's greeting. */
+.text-aurora {
+  background: var(--aurora-text);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: aurora-text 9s ease-in-out infinite alternate;
+}
+@media (forced-colors: active) { .text-aurora { background: none; color: CanvasText; } }
+@keyframes aurora-text { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .text-aurora { animation: none; }
+  .ask-wrap::before, .ask-wrap::after { animation: none; }
+}
+
+/* A gentler aura with a very wide spread, behind a figure. */
+.aura-soft { position: absolute; inset: -12% -8%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(closest-side at 25% 45%, color-mix(in srgb, var(--color-aurora-1) 22%, transparent), transparent),
+    radial-gradient(closest-side at 75% 50%, color-mix(in srgb, var(--color-aurora-2) 24%, transparent), transparent),
+    radial-gradient(closest-side at 50% 90%, color-mix(in srgb, var(--color-aurora-3) 14%, transparent), transparent); }
+/* A hairline that fades out at both ends instead of a hard rule. */
+.hairline { height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.09) 18%, rgb(var(--ink-rgb) / 0.09) 82%, transparent); }
+
+/* Footer: sits on its own low aura, no border. */
+.site-footer { position: relative; isolation: isolate; overflow: hidden; }
+.site-footer::before { content: ''; position: absolute; inset: 0 -10% -60%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(45% 70% at 18% 100%, color-mix(in srgb, var(--color-aurora-1) 22%, transparent), transparent 75%),
+    radial-gradient(45% 70% at 82% 100%, color-mix(in srgb, var(--color-aurora-2) 24%, transparent), transparent 75%),
+    radial-gradient(35% 55% at 50% 110%, color-mix(in srgb, var(--color-aurora-3) 14%, transparent), transparent 75%); }
+/* The big wordmark at the very bottom: the brand gradient, fading out downward and cut by the page edge. */
+.footer-mark { font-size: clamp(64px, 15vw, 232px); font-weight: 600; letter-spacing: -0.055em; line-height: 0.78;
+  white-space: nowrap; user-select: none; margin-bottom: -0.12em;
+  background: linear-gradient(100deg, var(--color-aurora-1), var(--color-aurora-3) 35%, var(--color-aurora-4) 65%, var(--color-aurora-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.22;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 92%); mask-image: linear-gradient(180deg, #000 30%, transparent 92%); }
+.footer-link { color: var(--color-ink-2); transition: color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .footer-link:hover { color: var(--color-ink); } }
+
+/* ---------- controls ---------- */
+.btn-primary { color: var(--on-ink); background: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .btn-primary:not(:disabled):hover { background: var(--btn-hover); } }
+.btn-ghost { color: var(--color-ink); background: var(--color-card); border: 1px solid rgb(var(--ink-rgb) / 0.1); }
+@media (hover: hover) and (pointer: fine) { .btn-ghost:hover { border-color: rgb(var(--ink-rgb) / 0.2); } }
+
+.chip { border: 1px solid rgb(var(--ink-rgb) / 0.08); background: var(--chip-bg); color: var(--color-ink-2); }
+.chip-on { border-color: var(--color-ink); background: var(--color-ink); color: var(--on-ink); }
+
+/* Segmented control: a grey track, the current option a white pill. */
+.seg { background: rgb(var(--ink-rgb) / 0.06); }
+.seg-option { color: var(--color-muted); }
+.seg-active { color: var(--color-ink); background: var(--seg-active); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(var(--ink-rgb) / 0.05); }
+@media (hover: hover) and (pointer: fine) { .seg-option:hover:not(.seg-active) { color: var(--color-ink); } }
+
+.cite { color: var(--on-gold); background: var(--color-gold); }
+.num-on { color: var(--on-gold); background: var(--color-gold); }
+/* Kept for older markup: headlines are solid ink, the one phrase that matters in gold. */
+.text-gradient { color: var(--color-ink); }
+.text-gold-gradient { color: var(--color-gold-ink); }
+.swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+
+/* ---------- reading: the Gemini answer ---------- */
+.answer { font-size: var(--text-read); line-height: 1.65; color: var(--color-ink-2); }
+.answer p { margin: 0 0 0.75em; }
+.answer ul, .answer ol { margin: 0 0 0.75em 1.2em; list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer li { margin: 0.25em 0; padding-left: 0.2em; }
+.answer li::marker { color: var(--color-muted); }
+.answer strong { color: var(--color-ink); font-weight: 600; }
+.answer em { font-style: italic; color: var(--color-ink); }
+.answer hr { border-color: var(--color-rule); margin: 1em 0; }
+.answer h2, .answer h3, .answer h4 { font-size: var(--text-md); font-weight: 600; color: var(--color-ink); line-height: 1.3; margin: 1.25em 0 0.4em; }
+.answer > :first-child { margin-top: 0; }
+mark { background: var(--color-gold-soft); color: var(--color-ink); padding: 0 2px; border-radius: 3px; }
+
+::selection { background: color-mix(in srgb, var(--color-gold) 28%, transparent); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 10px; border: 2px solid var(--color-paper); }
+
+/* ---------- interaction: one treatment per role ---------- */
+/* In the base layer, so a utility like outline-none can still override it. */
+@layer base { :focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; border-radius: 6px; } }
+/* Containers focused by script (the main area after navigation) show no ring. */
+[tabindex="-1"]:focus { outline: none; }
+.skip { position: absolute; left: 12px; top: -48px; z-index: 50; padding: 8px 12px; border-radius: 8px;
+  background: var(--color-ink); color: var(--on-ink); font-weight: 500; font-size: var(--text-sm); transition: top 160ms var(--ease-out); }
+.skip:focus-visible { top: 12px; }
+/* The question field shows focus on its box, not with a second ring inside it. */
+.question-input, .question-input:focus-visible { outline: none; }
+
+/* Cards and chips: on hover the edge darkens a little; nothing jumps. */
+.lift, .chip-lift { transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover:not(.surface-gold) { border-color: rgb(var(--ink-rgb) / 0.16); }
+  .chip-lift:hover { border-color: rgb(var(--ink-rgb) / 0.16); background: var(--chip-hover); color: var(--color-ink); }
+}
+.chip-lift:focus-visible { color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) { .lift, .chip-lift { transition: none; } }
+
+/* Instructions that only make sense with a mouse. */
+@media not ((hover: hover) and (pointer: fine)) { .hover-only { display: none; } }
+
+/* Brand: the mark turns slightly under the pointer. */
+.brand .logo-mark { transition: rotate 260ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .brand:hover .logo-mark { rotate: -8deg; } }
+@media (prefers-reduced-motion: reduce) { .brand .logo-mark { transition: none; } }
+
+/* Navigation: the white pill slides to the hovered item and rests on the current page. */
+.nav-marker { transition: clip-path 320ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .nav-marker { transition: none; } }
+
+.seg-option, .grid-cell { transition: translate 200ms var(--ease-out), background-color 200ms ease, color 160ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .grid-cell:hover { translate: 0 -1px; box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .grid-cell:hover { translate: none; } }
+
+/* Page change: the new page rises into place. */
+@keyframes page-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.page-enter { animation: page-in 240ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: fade 160ms ease both; } }
+
+/* Source pins on the strip rise toward the pointer. */
+.pin { transition: opacity 300ms ease, translate 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .pin:hover { translate: -50% -3px; } }
+.pin:focus-visible { translate: -50% -3px; }
+@media (prefers-reduced-motion: reduce) { .pin:hover, .pin:focus-visible { translate: -50% 0; } }
+
+/* Citation chips lift toward their source. */
+.cite { transition: translate 180ms var(--ease-out), filter 180ms ease; }
+@media (hover: hover) and (pointer: fine) { .cite:hover { translate: 0 -2px; filter: brightness(1.05); } }
+.cite:focus-visible { translate: 0 -2px; }
+@media (prefers-reduced-motion: reduce) { .cite:hover, .cite:focus-visible { translate: 0 -1px; } }
+
+/* Caret shown at the end of an answer while Gemini is still writing it. */
+.caret { display: inline-block; width: 6px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; border-radius: 1px; background: var(--color-ink); animation: caret 1s steps(2, start) infinite; }
+.answer:has(.caret) p:last-of-type { display: inline; }
+@keyframes caret { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+
+/* ---------- layout: one gutter, one rhythm ---------- */
+.site-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 40px); }
+.site-top { padding-top: 32px; }
+.section-gap { margin-top: 48px; }
